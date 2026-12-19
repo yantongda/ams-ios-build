@@ -25,6 +25,14 @@ struct AmsWebShellApp: App {
     /// 前后台切换由壳层统一收口：H5 侧只监听事件，不自行轮询。
     @Environment(\.scenePhase) private var scenePhase
 
+    /// VoIP 通话管理器：单例 + StateObject，随 App 全生命周期存活。
+    /// PushKit 注册在 init 中触发，保证被 VoIP push 冷启动时也能立即注册。
+    @StateObject private var voipManager = VoipPushManager.shared
+
+    init() {
+        VoipPushManager.shared.registerIfNeeded()
+    }
+
     var body: some Scene {
         WindowGroup {
             // 根视图即一个全屏 WKWebView，无原生 Tab / 无原生业务页。
@@ -32,6 +40,11 @@ struct AmsWebShellApp: App {
                 .ignoresSafeArea(edges: .bottom)
                 .onChange(of: scenePhase) { newPhase in
                     AmsShellEvents.shared.scenePhaseDidChange(newPhase)
+                    if newPhase == .active {
+                        VoipPushManager.shared.flushPendingEvents()
+                        // 回前台时 H5 sessionStorage 已有 JWT，补报 device token
+                        VoipPushManager.shared.retryReportTokenIfNeeded()
+                    }
                 }
         }
     }
@@ -65,6 +78,10 @@ final class AmsShellEvents {
 
     func attach(webView: AnyObject) {
         self.webView = webView
+        // 被 push 冷启动时 CallKit 事件可能早于 H5 加载，此处补发
+        VoipPushManager.shared.flushPendingEvents()
+        // WebView 就绪后补报 device token（此时可从 sessionStorage 读到 JWT）
+        VoipPushManager.shared.retryReportTokenIfNeeded()
     }
 
     func scenePhaseDidChange(_ phase: ScenePhase) {
