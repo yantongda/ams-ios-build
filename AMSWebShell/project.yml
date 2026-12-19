@@ -44,7 +44,7 @@ targets:
           - "Info.plist"
     settings:
       base:
-        # 使用仓库里手写的 Info.plist（含麦克风/相机/相册/定位用途描述 + UIBackgroundModes audio）
+        # 使用仓库里手写的 Info.plist（含麦克风/相机/相册/定位用途描述 + UIBackgroundModes audio/voip）
         INFOPLIST_FILE: AMSWebShell/Info.plist
         GENERATE_INFOPLIST_FILE: NO
         PRODUCT_BUNDLE_IDENTIFIER: cn.tianbaoleyuan.ams.webshell
