@@ -1,11 +1,8 @@
 name: iOS Build (Unsigned)
 
 # AMS OA iOS shell build on macOS runner.
-# 当前为「免签名模式」：Apple Developer 账号审核中，暂无证书。
-# 本模式验证编译链路并产出未签名 .app（不能安装到手机）；审核通过后切回签名模式。
-#
-# 触发：push main 且壳源码/工作流变更；或手动 workflow_dispatch。
-
+# 褰撳墠涓恒€屽厤绛惧悕妯″紡銆嶏細Apple Developer 璐﹀彿瀹℃牳涓紝鏆傛棤璇佷功銆?# 鏈ā寮忛獙璇佺紪璇戦摼璺苟浜у嚭鏈鍚?.app锛堜笉鑳藉畨瑁呭埌鎵嬫満锛夛紱瀹℃牳閫氳繃鍚庡垏鍥炵鍚嶆ā寮忋€?#
+# 瑙﹀彂锛歱ush main 涓斿３婧愮爜/宸ヤ綔娴佸彉鏇达紱鎴栨墜鍔?workflow_dispatch銆?
 on:
   push:
     branches: [main]
@@ -21,7 +18,7 @@ env:
 
 jobs:
   build-ios:
-    runs-on: macos-13
+    runs-on: macos-latest
     timeout-minutes: 40
 
     steps:
@@ -44,7 +41,7 @@ jobs:
           echo "=== generated project ==="
           ls -la *.xcodeproj
 
-      # 免签名编译：CODE_SIGNING_ALLOWED=NO，产物 .app 位于 build/Build/Products/Release-iphoneos/
+      # 鍏嶇鍚嶇紪璇戯細CODE_SIGNING_ALLOWED=NO锛屼骇鐗?.app 浣嶄簬 build/Build/Products/Release-iphoneos/
       - name: Build (unsigned)
         working-directory: ${{ env.WORKDIR }}
         run: |
@@ -63,8 +60,7 @@ jobs:
           echo "Built: $APP"
           du -sh "$APP"
 
-      # 打包 .app 为 zip 作为制品（免签名无法导出标准 IPA）
-      - name: Package unsigned app
+      # 鎵撳寘 .app 涓?zip 浣滀负鍒跺搧锛堝厤绛惧悕鏃犳硶瀵煎嚭鏍囧噯 IPA锛?      - name: Package unsigned app
         working-directory: ${{ env.WORKDIR }}
         run: |
           mkdir -p build/artifact
