@@ -1,0 +1,55 @@
+# XcodeGen 工程描述（跨平台文本，Mac 上一键生成 AMSWebShell.xcodeproj）
+# 用法（macOS）：
+#   brew install xcodegen
+#   cd ios/AMSWebShell && xcodegen generate
+#   open AMSWebShell.xcodeproj        # 或用 build_ios.sh 直接命令行构建
+#
+# 为什么用 XcodeGen 而不是把 .xcodeproj/pbxproj 提交进仓库：
+#   1) pbxproj 是二进制化 UUID 文本，跨机器极易冲突、手改易损坏；
+#   2) 本仓库主开发在 Windows（无 Xcode），无法本地生成/验证 pbxproj；
+#   3) project.yml 是纯文本、可评审、可在 CI（macOS runner）里 xcodegen 自动生成。
+#   如果你坚持要提交 .xcodeproj：在 Mac 上 `xcodegen generate` 后把
+#   AMSWebShell.xcodeproj 一并提交即可，二者可共存。
+
+name: AMSWebShell
+
+options:
+  bundleIdPrefix: cn.tianbaoleyuan.ams
+  deploymentTarget:
+    iOS: "14.3"
+  createIntermediateGroups: true
+  groupSortPosition: top
+  generateEmptyDirectories: true
+
+settings:
+  base:
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.9"
+    IPHONEOS_DEPLOYMENT_TARGET: "14.3"
+    # 骨架阶段不算签名：本地模拟器构建用 CODE_SIGNING_ALLOWED=NO 覆盖即可；
+    # 真机/上架请在 Xcode 里配置 Team 与 Signing Certificates（勿把证书提交进仓库）。
+    CODE_SIGN_STYLE: Automatic
+    DEVELOPMENT_TEAM: ""
+    ENABLE_BITCODE: NO
+
+targets:
+  AMSWebShell:
+    type: application
+    platform: iOS
+    deploymentTarget: "14.3"
+    sources:
+      - path: AMSWebShell
+        excludes:
+          - "Info.plist"
+    settings:
+      base:
+        # 使用仓库里手写的 Info.plist（含麦克风/相机/相册/定位用途描述 + UIBackgroundModes audio）
+        INFOPLIST_FILE: AMSWebShell/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        PRODUCT_BUNDLE_IDENTIFIER: cn.tianbaoleyuan.ams.webshell
+        PRODUCT_NAME: AMSWebShell
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        SWIFT_EMIT_LOC_STRINGS: YES
