@@ -1,0 +1,12 @@
+# 证书/密钥绝不入库（只存 GitHub Secrets）
+*.p12
+*.p8
+*.mobileprovision
+*.keystore
+*.key
+*.sign/
+build/
+*.xcarchive
+*.ipa
+.DS_Store
+__pycache__/
