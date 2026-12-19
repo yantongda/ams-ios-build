@@ -4,7 +4,9 @@
 *.mobileprovision
 *.keystore
 *.key
+*.csr
 *.sign/
+certs/
 build/
 *.xcarchive
 *.ipa
