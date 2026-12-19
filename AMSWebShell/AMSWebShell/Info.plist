@@ -44,10 +44,11 @@
     <key>NSLocationWhenInUseUsageDescription</key>
     <string>用于考勤打卡的位置校验（电子围栏），仅在使用期间获取。</string>
 
-    <!-- ========== 后台模式：视频会议/语音通话断后台续播 ========== -->
+    <!-- ========== 后台模式：voip 唤醒 + 音频续播（CallKit 来电必需） ========== -->
     <key>UIBackgroundModes</key>
     <array>
         <string>audio</string>
+        <string>voip</string>
     </array>
 
     <!-- ========== 传输安全：仅 https，禁止任意明文加载 ========== -->
